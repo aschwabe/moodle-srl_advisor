@@ -1,6 +1,25 @@
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /* eslint-env browser, amd */
 /**
  * Video-event telemetry (LAB-003 MVP, DEC-019/DEC-035/DEC-036).
+ *
+ * @module     local_srl_advisor/video_telemetry
+ * @copyright  2026 Andrew Schwabe
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  *
  * Observes HTML5 <video> elements + YouTube iframe embeds + Vimeo iframe
  * embeds + Panopto iframe embeds on `mod-page-view`. Emits behavior events
@@ -30,12 +49,20 @@ define([
     const YT_API_SRC = 'https://www.youtube.com/iframe_api';
     const VIMEO_API_SRC = 'https://player.vimeo.com/api/player.js';
 
+    /**
+     * RFC 4122 v4 UUID using the browser crypto API where available; falls
+     * back to Math.random for environments that don't ship crypto.getRandomValues.
+     *
+     * @return {string} A UUID v4 string.
+     */
     function uuidv4() {
         if (window.crypto && window.crypto.getRandomValues) {
             const bytes = new Uint8Array(16);
             window.crypto.getRandomValues(bytes);
+            /* eslint-disable no-bitwise */
             bytes[6] = (bytes[6] & 0x0f) | 0x40;
             bytes[8] = (bytes[8] & 0x3f) | 0x80;
+            /* eslint-enable no-bitwise */
             const hex = [];
             for (let i = 0; i < bytes.length; i++) {
                 hex.push((bytes[i] < 16 ? '0' : '') + bytes[i].toString(16));
@@ -49,16 +76,31 @@ define([
             );
         }
         return 'xxxxxxxxxxxx4xxxyxxxxxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            /* eslint-disable no-bitwise */
             const r = Math.random() * 16 | 0;
             const v = c === 'x' ? r : (r & 0x3 | 0x8);
+            /* eslint-enable no-bitwise */
             return v.toString(16);
         });
     }
 
+    /**
+     * Return the current time as an ISO 8601 string.
+     *
+     * @return {string} Current timestamp in ISO 8601 format.
+     */
     function nowIso() {
         return new Date().toISOString();
     }
 
+    /**
+     * Dynamically load a script by URL, resolving when loaded and rejecting
+     * on error. Safe to call multiple times for the same URL — subsequent
+     * calls resolve immediately if the script is already loaded.
+     *
+     * @param {string} src  Absolute URL of the script to load.
+     * @return {Promise<void>} Resolves when the script is ready.
+     */
     function loadScriptOnce(src) {
         return new Promise(function(resolve, reject) {
             const existing = document.querySelector('script[src="' + src + '"]');
@@ -95,6 +137,12 @@ define([
                 const pending = [];
                 let videoIndex = 0;
 
+                /**
+                 * Flush all pending video events to the backend relay.
+                 *
+                 * @param {string} reason  Label for debug logging (e.g. 'interval', 'pagehide').
+                 * @return {void}
+                 */
                 const flush = function(reason) {
                     if (pending.length === 0) {
                         return;
@@ -104,12 +152,21 @@ define([
                         methodname: 'local_srl_advisor_record_behavior_events',
                         args: {courseid: courseid, events: JSON.stringify(batch)}
                     }])[0].fail(function(err) {
-                        if (window.console && console.warn) {
-                            console.warn('local_srl_advisor[video]: flush failed (' + reason + ')', err);
+                        if (window.console && window.console.warn) {
+                            window.console.warn('local_srl_advisor[video]: flush failed (' + reason + ')', err);
                         }
                     });
                 };
 
+                /**
+                 * Enqueue a video behavior event into the pending batch.
+                 *
+                 * @param {string} verb      Event verb (e.g. 'video.played', 'video.paused').
+                 * @param {number} idx       Zero-based index of the video element on the page.
+                 * @param {Object} payload   Additional event-specific payload fields.
+                 * @param {string} idemKey   Optional idempotency key for dedup (e.g. session:end events).
+                 * @return {void}
+                 */
                 const emit = function(verb, idx, payload, idemKey) {
                     pending.push({
                         verb: verb,
@@ -226,7 +283,9 @@ define([
                             window.onYouTubeIframeAPIReady = start;
                         }
                     }).catch(function(e) {
-                        if (window.console && console.warn) { console.warn('local_srl_advisor[video]: YT load failed', e); }
+                        if (window.console && window.console.warn) {
+                            window.console.warn('local_srl_advisor[video]: YT load failed', e);
+                        }
                     });
                 }
 
@@ -273,7 +332,9 @@ define([
                             });
                         });
                     }).catch(function(e) {
-                        if (window.console && console.warn) { console.warn('local_srl_advisor[video]: Vimeo load failed', e); }
+                        if (window.console && window.console.warn) {
+                            window.console.warn('local_srl_advisor[video]: Vimeo load failed', e);
+                        }
                     });
                 }
 
@@ -295,8 +356,8 @@ define([
                         try {
                             tenantOrigin = new URL(iframe.src).origin;
                         } catch (e) {
-                            if (window.console && console.warn) {
-                                console.warn('local_srl_advisor[video]: Panopto iframe src unparseable', e);
+                            if (window.console && window.console.warn) {
+                                window.console.warn('local_srl_advisor[video]: Panopto iframe src unparseable', e);
                             }
                             return;
                         }
@@ -306,8 +367,8 @@ define([
                         }
                         tenantsLoaded[tenantOrigin].then(function() {
                             if (!window.EmbedApi) {
-                                if (window.console && console.warn) {
-                                    console.warn('local_srl_advisor[video]: Panopto EmbedApi not on window after load');
+                                if (window.console && window.console.warn) {
+                                    window.console.warn('local_srl_advisor[video]: Panopto EmbedApi not on window after load');
                                 }
                                 return;
                             }
@@ -371,8 +432,8 @@ define([
                                 }
                             });
                         }).catch(function(e) {
-                            if (window.console && console.warn) {
-                                console.warn('local_srl_advisor[video]: Panopto EmbedApi load failed', e);
+                            if (window.console && window.console.warn) {
+                                window.console.warn('local_srl_advisor[video]: Panopto EmbedApi load failed', e);
                             }
                         });
                     });
@@ -389,8 +450,8 @@ define([
                 });
                 return window.setInterval(function() { flush('interval'); }, FLUSH_INTERVAL_MS);
             } catch (e) {
-                if (window.console && console.warn) {
-                    console.warn('local_srl_advisor[video]: init failed', e);
+                if (window.console && window.console.warn) {
+                    window.console.warn('local_srl_advisor[video]: init failed', e);
                 }
                 return null;
             }

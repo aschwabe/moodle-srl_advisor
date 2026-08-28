@@ -1,5 +1,24 @@
 {{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
     @template local_srl_advisor/check_in_panel
+
+    @copyright  2026 Andrew Schwabe
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
 
     Inline unit check-in panel (DEC-031 v1.1 + DEC-048 v1.1.1 UX patch).
 
@@ -26,10 +45,28 @@
         aria_label             string
         idempotency_key        string  (UUID v4 generated client-side)
         placeholder_label      string  ("Pick one…" — localised)
+        other_label            string  (label for the free-text "Other" input)
+        other_placeholder      string  (placeholder for the free-text input)
         options                array of {kind, strategy_id, name, description, label}
 
-    NB: an @example block containing nested Mustache section tags would itself
-    be parsed and break Mustache_Parser. The example is intentionally omitted.
+    Example context (json):
+    {
+        "task_id": 12,
+        "is_pre": true,
+        "heading": "Before you start this section, what strategy will you use?",
+        "submit_label": "Save",
+        "dismiss_label": "Not now",
+        "portal_fallback_label": "Read more about learning strategies on SRL Advisor",
+        "portal_url": "https://srladvisor.example.com/launch",
+        "aria_label": "SRL Advisor check-in",
+        "idempotency_key": "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+        "placeholder_label": "Pick one…",
+        "other_label": "Tell us briefly which strategy you have in mind",
+        "other_placeholder": "In your own words (max 200 chars)…",
+        "options": [
+            {"kind": "strategy", "strategy_id": 3, "name": "Retrieval practice", "description": "Test yourself without notes", "label": "Retrieval practice"}
+        ]
+    }
 }}
 <aside class="srladvisor-check-in"
        role="region"
@@ -38,7 +75,7 @@
        data-is-pre="{{#is_pre}}1{{/is_pre}}{{^is_pre}}0{{/is_pre}}"
        data-idempotency-key="{{idempotency_key}}">
     <div class="srladvisor-check-in__brand" aria-hidden="true">
-        <span class="srladvisor-check-in__brand-dot"></span>SRL Advisor
+        <span class="srladvisor-check-in__brand-dot"></span>{{#str}}inline_brand, local_srl_advisor{{/str}}
     </div>
     <h3 class="srladvisor-check-in__heading">{{heading}}</h3>
     <form class="srladvisor-check-in__form" data-srladvisor-form>
@@ -49,7 +86,7 @@
                     name="srladvisor_choice"
                     data-srladvisor-select
                     required>
-                <option value="" data-strategy-id="0" data-no-strategy="0" data-description="" selected>{{placeholder_label}}</option>
+                <option value="" data-strategy-id="0" data-no-strategy="0" data-description="" label="{{placeholder_label}}" selected>{{placeholder_label}}</option>
                 {{#options}}
                     {{#strategy_id}}
                         <option value="strategy:{{strategy_id}}"

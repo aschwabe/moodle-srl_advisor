@@ -1,4 +1,19 @@
 <?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
 /**
  * Admin settings for the SRL Advisor plugin.
  *
@@ -50,6 +65,20 @@ if ($hassiteconfig) {
         get_string('settings_enabled_course_ids_desc', 'local_srl_advisor'),
         '',
         PARAM_TEXT
+    ));
+
+    // DEC-056: Custom-field map for demographic pre-fill. JSON object mapping
+    // SRL Advisor demographic field keys to Moodle custom profile field
+    // shortnames, e.g. {"age_band":"agegroup","year_of_study":"yearofstudy"}.
+    // Ships EMPTY — when empty, only Moodle core country + lang are pre-filled
+    // and every other field is self-reported. Institution-specific; the correct
+    // shortnames must be confirmed with the institution before populating.
+    $settings->add(new admin_setting_configtextarea(
+        'local_srl_advisor/custom_field_map',
+        get_string('settings_custom_field_map', 'local_srl_advisor'),
+        get_string('settings_custom_field_map_desc', 'local_srl_advisor'),
+        '',
+        PARAM_RAW
     ));
 
     // Insecure SSL: Disable peer/host verification for the backend call.
