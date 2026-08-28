@@ -60,7 +60,7 @@ class get_user_demographics extends external_api {
      *
      * @return external_function_parameters
      */
-    public static function get_user_demographics_parameters(): external_function_parameters {
+    public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'courseid' => new external_value(PARAM_INT, 'Moodle course id', VALUE_REQUIRED),
             'pseudoid' => new external_value(
@@ -83,11 +83,11 @@ class get_user_demographics extends external_api {
      * @param string $pseudoid Salted SHA-256 hash identifying the enrolled user.
      * @return array ['country' => string, 'lang' => string, 'custom_fields' => array].
      */
-    public static function get_user_demographics(int $courseid, string $pseudoid): array {
+    public static function execute(int $courseid, string $pseudoid): array {
         global $CFG, $DB;
 
         $params = self::validate_parameters(
-            self::get_user_demographics_parameters(),
+            self::execute_parameters(),
             ['courseid' => $courseid, 'pseudoid' => $pseudoid]
         );
 
@@ -151,7 +151,7 @@ class get_user_demographics extends external_api {
      *
      * @return external_single_structure
      */
-    public static function get_user_demographics_returns(): external_single_structure {
+    public static function execute_returns(): external_single_structure {
         return new external_single_structure([
             'country' => new external_value(PARAM_TEXT, 'ISO 3166-1 alpha-2 country code, or empty', VALUE_OPTIONAL),
             'lang'    => new external_value(PARAM_TEXT, 'Moodle language code (ISO 639-1-ish), or empty', VALUE_OPTIONAL),

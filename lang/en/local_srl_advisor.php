@@ -27,8 +27,6 @@ defined('MOODLE_INTERNAL') || die();
 $string['cachedef_consent_status'] = 'Cached SRL Advisor consent state per pseudonymous user id. Short-lived (5 min TTL) transient cache used by the client-side telemetry consent gate so the consent lookup does not sit on the page-load path.';
 $string['inline_aria_panel'] = 'SRL Advisor check-in';
 $string['inline_brand'] = 'SRL Advisor';
-$string['launch_redirect_button'] = 'click here';
-$string['launch_redirect_msg'] = 'Redirecting to SRL Advisor. If you are not redirected,';
 $string['inline_dismiss'] = 'Not now';
 $string['inline_error_generic'] = 'We could not save your response. Please try again or open the portal.';
 $string['inline_no_strategy_post'] = "I didn't have a clear strategy";
@@ -42,6 +40,8 @@ $string['inline_question_post'] = 'Now that you have finished this section, what
 $string['inline_question_pre'] = 'Before you start this section, what strategy will you use?';
 $string['inline_submit'] = 'Save';
 $string['inline_thanks'] = 'Thanks — your response was recorded.';
+$string['launch_redirect_button'] = 'click here';
+$string['launch_redirect_msg'] = 'Redirecting to SRL Advisor. If you are not redirected,';
 $string['nav_link'] = 'SRL Advisor';
 $string['navbar_tooltip_no_pending'] = 'SRL Advisor — your learning-strategy companion';
 $string['navbar_tooltip_with_pending'] = 'SRL Advisor — {$a} pending check-in(s)';

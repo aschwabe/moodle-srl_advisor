@@ -118,7 +118,9 @@ echo $OUTPUT->header();
 echo '<html>';
 echo '<body onload="document.getElementById(\'srl_launcher\').submit();">';
 echo '<noscript><p>' . get_string('launch_redirect_msg', 'local_srl_advisor') . ' ';
-echo '<button form="srl_launcher" type="submit">' . get_string('launch_redirect_button', 'local_srl_advisor') . '</button>.</p></noscript>';
+echo '<button form="srl_launcher" type="submit">' .
+    get_string('launch_redirect_button', 'local_srl_advisor') .
+    '</button>.</p></noscript>';
 echo '<form id="srl_launcher" method="POST" action="' . htmlspecialchars($launchurl) . '">';
 echo '<input type="hidden" name="moodle_jwt" value="' . htmlspecialchars($jwt) . '" />';
 echo '</form></body></html>';

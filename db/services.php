@@ -91,7 +91,7 @@ $functions = [
     // enumeration. Returns ONLY country, lang, and admin-mapped custom fields.
     'local_srl_advisor_get_user_demographics' => [
         'classname'     => 'local_srl_advisor\\external\\get_user_demographics',
-        'methodname'    => 'get_user_demographics',
+        'methodname'    => 'execute',
         'description'   => 'Returns a whitelisted, PII-free demographic pre-fill (country, lang, mapped custom ' .
             'profile fields) for one enrolled user identified by salted SHA-256 pseudo id. Used by SRL Advisor ' .
             'to pre-fill the post-consent demographics page (DEC-056).',

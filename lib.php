@@ -633,17 +633,17 @@ function local_srl_advisor_render_before_footer() {
             // and transmit behavior events. Non-consented students must send
             // NOTHING, so gate injection on an active consent record (MUC-
             // cached, fail-closed). Backend ingest-time drop is defense-in-depth.
-            $telemetry_consent_ok = $ismodpage
+            $telemetryconsentok = $ismodpage
                 ? local_srl_advisor_student_has_consented($courseid, $pseudonymousid, $apitoken)
                 : false;
             debugging(
                 "local_srl_advisor[telemetry_gate]: ismodpage=" . ($ismodpage ? '1' : '0')
-                    . " consent_ok=" . ($telemetry_consent_ok ? '1' : '0')
+                    . " consent_ok=" . ($telemetryconsentok ? '1' : '0')
                     . " courseid={$courseid} pseudo=" . substr($pseudonymousid, 0, 8)
                     . " (0 → check MUC cache + /api/v1/consent-status/{pseudo_id} response)",
                 DEBUG_DEVELOPER
             );
-            if ($telemetry_consent_ok) {
+            if ($telemetryconsentok) {
                 $PAGE->requires->js_call_amd(
                     'local_srl_advisor/scroll_telemetry',
                     'init',
