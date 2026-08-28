@@ -27,9 +27,9 @@ defined('MOODLE_INTERNAL') || die();
 // Moodle coding-standard pass + cross-version validation for Marketplace submission (DEC-073).
 // DEC-056: add get_user_demographics WS + custom_field_map setting for the
 // post-consent demographics pre-fill (consent v1.1 on the backend).
-$plugin->version   = 202608281900;
+$plugin->version   = 2026082801;
 $plugin->requires  = 2024100700;      // Hard minimum: Moodle 4.5 LTS.
 $plugin->supported = [405, 502];      // Advisory tested range: 4.5 (405) through 5.2 (502).
 $plugin->component = 'local_srl_advisor';
 $plugin->maturity  = MATURITY_BETA;
-$plugin->release   = 'v0.7.2-beta';
+$plugin->release   = 'v0.7.3-beta';
